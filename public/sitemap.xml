@@ -3,7 +3,7 @@
   <!-- 1. Homepages -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/" />
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/?lang=en</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/" />
@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/?lang=ar</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/" />
@@ -33,7 +33,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/?lang=ur</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/" />
@@ -46,7 +46,7 @@
   <!-- 2. Articles Index Pages -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/" />
@@ -57,7 +57,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/en/articles/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/" />
@@ -68,7 +68,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/ar/articles/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/" />
@@ -79,7 +79,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/ur/articles/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/" />
@@ -89,10 +89,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pishgamandez.github.io/pishgaman/articles/" />
   </url>
 
+  <!-- Article: us-farm-bill-2026-biochar -->
+  <url>
+    <loc>https://pishgamandez.github.io/pishgaman/articles/us-farm-bill-2026-biochar/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/us-farm-bill-2026-biochar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pishgamandez.github.io/pishgaman/en/articles/us-farm-bill-2026-biochar/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://pishgamandez.github.io/pishgaman/ar/articles/us-farm-bill-2026-biochar/" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://pishgamandez.github.io/pishgaman/ur/articles/us-farm-bill-2026-biochar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pishgamandez.github.io/pishgaman/articles/us-farm-bill-2026-biochar/" />
+  </url>
   <!-- Article: desalination-calcium-salinity-soil -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/desalination-calcium-salinity-soil/</loc>
-    <lastmod>۱۴۰۴/۰۸/۰۱</lastmod>
+    <lastmod>2025-08-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/desalination-calcium-salinity-soil/" />
@@ -104,7 +116,7 @@
   <!-- Article: chelating-agents-iron-chlorosis -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/chelating-agents-iron-chlorosis/</loc>
-    <lastmod>۱۴۰۴/۰۷/۲۵</lastmod>
+    <lastmod>2025-07-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/chelating-agents-iron-chlorosis/" />
@@ -116,7 +128,7 @@
   <!-- Article: humic-fulvic-acid-root-rhizosphere -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/humic-fulvic-acid-root-rhizosphere/</loc>
-    <lastmod>۱۴۰۴/۰۷/۲۰</lastmod>
+    <lastmod>2025-07-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/humic-fulvic-acid-root-rhizosphere/" />
@@ -128,7 +140,7 @@
   <!-- Article: seaweed-biostimulants-abiotic-stress -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/seaweed-biostimulants-abiotic-stress/</loc>
-    <lastmod>۱۴۰۴/۰۷/۱۵</lastmod>
+    <lastmod>2025-07-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/seaweed-biostimulants-abiotic-stress/" />
@@ -140,7 +152,7 @@
   <!-- Article: liquid-sulfur-silicon-crop-protection -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/liquid-sulfur-silicon-crop-protection/</loc>
-    <lastmod>۱۴۰۴/۰۷/۱۰</lastmod>
+    <lastmod>2025-07-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/liquid-sulfur-silicon-crop-protection/" />
@@ -452,7 +464,7 @@
   <!-- Product Standalone HTML: challenger -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/challenger.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/challenger.html" />
@@ -463,14 +475,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/challenger/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: humifarm -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/humifarm.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/humifarm.html" />
@@ -481,14 +493,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/humifarm/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: jumper -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/jumper.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/jumper.html" />
@@ -499,14 +511,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/jumper/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: full-charger -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/full-charger.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/full-charger.html" />
@@ -517,14 +529,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/full-charger/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: redfol -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/redfol.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/redfol.html" />
@@ -535,14 +547,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/redfol/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: doping -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/doping.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/doping.html" />
@@ -553,14 +565,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/doping/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: siligard -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/siligard.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/siligard.html" />
@@ -571,14 +583,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/siligard/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: stormy -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/stormy.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/stormy.html" />
@@ -589,14 +601,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/stormy/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: fiction -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/fiction.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/fiction.html" />
@@ -607,14 +619,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/fiction/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: top-star -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/top-star.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/top-star.html" />
@@ -625,14 +637,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/top-star/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: tiger-k-high -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/tiger-k-high.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/tiger-k-high.html" />
@@ -643,14 +655,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/tiger-k-high/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: tiger-p-high -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/tiger-p-high.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/tiger-p-high.html" />
@@ -661,14 +673,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/tiger-p-high/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: sol-max -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/sol-max.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/sol-max.html" />
@@ -679,14 +691,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/sol-max/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: salt-stop -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/salt-stop.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/salt-stop.html" />
@@ -697,14 +709,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/salt-stop/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: angela -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/angela.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/angela.html" />
@@ -715,14 +727,14 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/angela/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <!-- Product Standalone HTML: ph-best -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/ph-best.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/ph-best.html" />
@@ -733,7 +745,7 @@
   </url>
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/products/ph-best/</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>

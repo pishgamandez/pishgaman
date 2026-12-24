@@ -6,9 +6,14 @@ import {
   BookOpen, Clock, Calendar, ArrowRight, ArrowLeft, 
   Sparkles, TrendingUp, CheckCircle2, Copy, Check, 
   Phone, MessageCircle, MapPin, Share2, ChevronRight,
-  ExternalLink, Layers, Award, ShieldAlert
+  ExternalLink, Layers, Award, ShieldCheck, List, AlertCircle
 } from 'lucide-react';
-import { PishgamanLogo } from './PishgamanLogo';
+import {
+  FarmBillStructureInfographic,
+  PyrolysisFlowchart,
+  BiocharMetaAnalysisChart,
+  BiocharValueChainDiagram
+} from './BiocharArticleVisuals';
 
 interface Props {
   article: Article;
@@ -34,10 +39,54 @@ export const ArticleDetailPage: React.FC<Props> = ({
   const { language, setLanguage, t, isRtl } = useLanguage();
   const [copiedRefs, setCopiedRefs] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
 
   const content = (language === 'ur' ? article.ur || article.fa : article[language]) || article.fa;
   const isGhPages = typeof window !== 'undefined' && window.location.pathname.startsWith('/pishgaman');
   const basePath = isGhPages ? '/pishgaman' : '';
+  const isEditorial = Boolean(content.isEditorialIndependent);
+
+  const resolveImgSrc = (src: string) => (src.startsWith('/') ? `${basePath}${src}` : src);
+  const absoluteHeroImg = article.imageUrl.startsWith('/')
+    ? `https://pishgamandez.github.io/pishgaman${article.imageUrl}`
+    : article.imageUrl;
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      if (max <= 0) {
+        setReadProgress(0);
+        return;
+      }
+      setReadProgress(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 140;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
+
+  const renderVisualComponent = (key?: string) => {
+    switch (key) {
+      case 'farm-bill-structure':
+        return <FarmBillStructureInfographic isRtl={isRtl} />;
+      case 'pyrolysis-flowchart':
+        return <PyrolysisFlowchart isRtl={isRtl} />;
+      case 'meta-analysis-chart':
+        return <BiocharMetaAnalysisChart isRtl={isRtl} />;
+      case 'value-chain-diagram':
+        return <BiocharValueChainDiagram isRtl={isRtl} />;
+      default:
+        return null;
+    }
+  };
 
   const getProductHref = (slug: string) => {
     return language === 'en'
@@ -49,9 +98,10 @@ export const ArticleDetailPage: React.FC<Props> = ({
       : `${basePath}/products/${slug}/`;
   };
 
-  // Natural inline linking from article narrative to standalone product pages
+  // Natural inline linking from article narrative to standalone product pages (skipped for independent editorial articles)
   const renderTextWithProductLinks = (text: string) => {
     if (!text) return text;
+    if (isEditorial) return text;
     const productNamesRegex = /(چلنجر|هیومی فارم|جامپر|فول شارژر|ردفول|دوپینگ|سیلیگارد|استورمی|فیکشن|تاپ استار|تایگر K High|تایگر P High|سول مکس|سالت استاپ|آنجلا|پی‌اچ بست|PH Best)/g;
     const parts = text.split(productNamesRegex);
     return parts.map((part, i) => {
@@ -100,7 +150,8 @@ export const ArticleDetailPage: React.FC<Props> = ({
   useEffect(() => {
     // 1. Update document title
     const prevTitle = document.title;
-    document.title = `${content.title} | پیشگامان پایدار فلات نیک`;
+    const resolvedTitle = content.seoTitle || content.title;
+    document.title = isEditorial ? resolvedTitle : `${resolvedTitle} | پیشگامان پایدار فلات نیک`;
 
     // 2. Update meta description
     let metaDesc = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
@@ -108,6 +159,20 @@ export const ArticleDetailPage: React.FC<Props> = ({
     const descText = content.metaDescription || content.summary || content.abstract;
     if (metaDesc) {
       metaDesc.setAttribute('content', descText);
+    }
+
+    // 2b. Update meta keywords
+    let metaKeywords = document.querySelector('meta[name="keywords"]') as HTMLMetaElement | null;
+    const createdKeywords = !metaKeywords;
+    const prevKeywords = metaKeywords?.getAttribute('content') || '';
+    const allKeywords = [content.targetKeyword, ...(content.secondaryKeywords || [])].filter(Boolean).join(', ');
+    if (allKeywords) {
+      if (!metaKeywords) {
+        metaKeywords = document.createElement('meta');
+        metaKeywords.name = 'keywords';
+        document.head.appendChild(metaKeywords);
+      }
+      metaKeywords.setAttribute('content', allKeywords);
     }
 
     // 3. Update canonical link
@@ -119,11 +184,13 @@ export const ArticleDetailPage: React.FC<Props> = ({
 
     // 4. Update OpenGraph tags
     const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', content.title);
+    if (ogTitle) ogTitle.setAttribute('content', resolvedTitle);
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', descText);
     const ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.setAttribute('content', canonicalPath);
+    const ogImg = document.querySelector('meta[property="og:image"]');
+    if (ogImg) ogImg.setAttribute('content', absoluteHeroImg);
 
     // 5. Inject / Update Schema.org Article, FAQPage, BreadcrumbList
     const articleSchemaId = 'schema-article-jsonld';
@@ -135,19 +202,24 @@ export const ArticleDetailPage: React.FC<Props> = ({
       document.head.appendChild(scriptTag);
     }
 
-    const schemas = [
-      // Article (BlogPosting) Schema
+    const publishedDate = content.publishedIso || '2024-10-01T08:00:00+03:30';
+    const modifiedDate = content.modifiedIso || `${content.lastModified || '2026-10-11'}T10:00:00+03:30`;
+
+    const schemas: any[] = [
+      // Article or BlogPosting Schema
       {
         '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        'headline': content.title,
+        '@type': isEditorial ? 'Article' : 'BlogPosting',
+        'headline': resolvedTitle,
         'description': descText,
-        'image': [article.imageUrl],
-        'datePublished': '2024-10-01T08:00:00+03:30',
-        'dateModified': `${content.lastModified || '2026-10-11'}T10:00:00+03:30`,
+        'image': [absoluteHeroImg],
+        'keywords': allKeywords || undefined,
+        'datePublished': publishedDate,
+        'dateModified': modifiedDate,
+        'inLanguage': language === 'en' ? 'en-US' : language === 'ar' ? 'ar' : language === 'ur' ? 'ur' : 'fa-IR',
         'author': {
-          '@type': 'Organization',
-          'name': content.author || 'دپارتمان تحقیقات و توسعه علمی پیشگامان',
+          '@type': content.authorType || 'Organization',
+          'name': content.author || 'تحریریه علمی و پژوهشی',
           'url': 'https://pishgamandez.github.io/pishgaman/'
         },
         'publisher': {
@@ -214,11 +286,18 @@ export const ArticleDetailPage: React.FC<Props> = ({
       document.title = prevTitle;
       if (metaDesc && prevDesc) metaDesc.setAttribute('content', prevDesc);
       if (canonicalLink && prevCanonical) canonicalLink.setAttribute('href', prevCanonical);
+      if (metaKeywords) {
+        if (createdKeywords && metaKeywords.parentNode) {
+          metaKeywords.parentNode.removeChild(metaKeywords);
+        } else if (prevKeywords) {
+          metaKeywords.setAttribute('content', prevKeywords);
+        }
+      }
       if (scriptTag && scriptTag.parentNode) {
         scriptTag.parentNode.removeChild(scriptTag);
       }
     };
-  }, [article, content, language, canonicalPath]);
+  }, [article, content, language, canonicalPath, isEditorial, absoluteHeroImg]);
 
   // Copy references to clipboard
   const handleCopyReferences = () => {
@@ -252,26 +331,33 @@ export const ArticleDetailPage: React.FC<Props> = ({
     <article className={`min-h-screen bg-stone-50 text-stone-800 flex flex-col font-sans ${isRtl ? 'text-right' : 'text-left'}`}>
       
       {/* 1. Breadcrumbs & Top Navigation Bar */}
-      <div className="bg-white border-b border-stone-200 sticky top-20 z-30 shadow-2xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div className="bg-white/95 backdrop-blur-sm border-b border-stone-200 sticky top-20 z-30">
+        {/* Subtle reading progress bar */}
+        <div className="h-0.5 w-full bg-stone-100">
+          <div
+            className="h-full bg-emerald-800 transition-transform duration-150 origin-right"
+            style={{ transform: `scaleX(${readProgress / 100})`, transformOrigin: isRtl ? 'right' : 'left' }}
+          />
+        </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
           
           {/* Breadcrumb Path */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-stone-500 overflow-x-auto no-scrollbar">
             <button
               onClick={onBackToArticles}
-              className="hover:text-emerald-800 transition-colors cursor-pointer shrink-0"
+              className="hover:text-emerald-800 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
               {language === 'en' ? 'Home' : language === 'ar' ? 'الرئيسية' : 'صفحه اصلی'}
             </button>
             <span>/</span>
             <button
               onClick={onBackToArticles}
-              className="hover:text-emerald-800 transition-colors cursor-pointer shrink-0 font-medium text-emerald-800"
+              className="hover:text-emerald-800 transition-colors cursor-pointer shrink-0 font-medium text-emerald-800 whitespace-nowrap"
             >
               {t.scientificArticles}
             </button>
             <span>/</span>
-            <span className="text-stone-800 font-bold truncate max-w-[200px] sm:max-w-md">
+            <span className="text-stone-800 font-bold truncate max-w-[160px] sm:max-w-md">
               {content.title}
             </span>
           </nav>
@@ -280,7 +366,7 @@ export const ArticleDetailPage: React.FC<Props> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium transition-colors cursor-pointer border border-stone-200"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium transition-colors cursor-pointer border border-stone-200 whitespace-nowrap shrink-0"
               title="اشتراک‌گذاری لینک صفحه"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-stone-500" />}
@@ -289,7 +375,7 @@ export const ArticleDetailPage: React.FC<Props> = ({
 
             <button
               onClick={onBackToArticles}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
               <span>{t.articlesBackToHome}</span>
@@ -300,67 +386,63 @@ export const ArticleDetailPage: React.FC<Props> = ({
       </div>
 
       {/* 2. Main Article Header & Hero Visual */}
-      <header className="relative bg-gradient-to-l from-stone-900 via-stone-900 to-emerald-950 text-white overflow-hidden py-12 sm:py-16 border-b border-stone-800">
+      <header className="relative bg-stone-950 text-white overflow-hidden py-12 sm:py-16 border-b border-stone-800">
         <div
-          className="absolute inset-0 opacity-20 bg-cover bg-center mix-blend-luminosity"
-          style={{ backgroundImage: `url(${article.imageUrl})` }}
+          className="absolute inset-0 opacity-25 bg-cover bg-center"
+          style={{ backgroundImage: `url(${resolveImgSrc(article.imageUrl)})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-transparent to-stone-950/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/75 to-stone-950/60" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
           
-          {/* Metadata Badges */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-black shadow-xs">
-              {content.category}
-            </span>
-
+          {/* Clean unboxed metadata kicker */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-300 font-medium">
+            <span className="text-emerald-300 font-bold">{content.category}</span>
+            <span aria-hidden="true" className="text-stone-600">·</span>
+            <span>{content.references?.length || 3} {t.articlesRefCount}</span>
             {article.region && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>{article.region.provinceFa} ({article.region.cropFa})</span>
-              </span>
+              <>
+                <span aria-hidden="true" className="text-stone-600">·</span>
+                <span className="inline-flex items-center gap-1 text-amber-300">
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>{article.region.provinceFa} ({article.region.cropFa})</span>
+                </span>
+              </>
             )}
-
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/10 text-emerald-300 border border-white/10 text-xs font-semibold backdrop-blur-sm">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>{content.references?.length || 3} {t.articlesRefCount}</span>
-            </span>
-
-            {trendTag && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500 text-stone-950 text-xs font-black shadow-md">
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Google Trend: {trendTag}</span>
-              </span>
+            {isEditorial && (
+              <>
+                <span aria-hidden="true" className="text-stone-600">·</span>
+                <span className="inline-flex items-center gap-1 text-stone-200">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{language === 'en' ? 'Independent Verified Analysis' : language === 'ar' ? 'تحليل علمي مستقل' : 'تحلیل مستقل و راستی‌آزمایی‌شده'}</span>
+                </span>
+              </>
             )}
           </div>
 
           {/* H1: Exactly One Unique H1 per Page */}
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
+          <h1 className="text-2xl sm:text-4xl lg:text-[2.75rem] font-black text-white leading-tight tracking-tight" style={{ textWrap: 'balance' }}>
             {content.title}
           </h1>
 
           {/* Subheader and Publication Meta */}
-          <div className="flex flex-wrap items-center gap-4 text-xs text-stone-300 pt-2 border-t border-white/10 font-medium">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{t.articlesAuthor}: <strong className="text-white">{content.author}</strong></span>
-            </span>
-            <span>·</span>
-            <span className="flex items-center gap-1 text-stone-300">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone-300 pt-4 border-t border-white/15 font-medium">
+            <span>{t.articlesAuthor}: <strong className="text-white">{content.author}</strong></span>
+            <span aria-hidden="true" className="text-stone-600">·</span>
+            <span className="inline-flex items-center gap-1.5 text-stone-300">
               <Calendar className="w-3.5 h-3.5 text-stone-400" />
               <span>{t.articlesDate}: {content.date}</span>
             </span>
-            <span>·</span>
-            <span className="flex items-center gap-1 text-stone-300">
+            <span aria-hidden="true" className="text-stone-600">·</span>
+            <span className="inline-flex items-center gap-1.5 text-stone-300">
               <Clock className="w-3.5 h-3.5 text-emerald-400" />
               <span>{t.articlesReadTime}: {content.readTime}</span>
             </span>
             {content.lastModified && (
               <>
-                <span>·</span>
-                <span className="text-emerald-300 font-mono text-[11px]">
-                  بروزرسانی: {content.lastModified}
+                <span aria-hidden="true" className="text-stone-600">·</span>
+                <span className="text-emerald-300 font-mono text-[11px] tabular-nums">
+                  {language === 'en' ? 'Updated:' : language === 'ar' ? 'تحديث:' : 'آخرین بررسی:'} {content.lastModified}
                 </span>
               </>
             )}
@@ -370,46 +452,242 @@ export const ArticleDetailPage: React.FC<Props> = ({
       </header>
 
       {/* 3. Main Content Container */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-10 flex-1 w-full">
+      <main className={`${isEditorial ? 'max-w-5xl' : 'max-w-4xl'} mx-auto px-4 sm:px-6 py-10 space-y-10 flex-1 w-full`}>
         
         {/* Featured Photographic Asset */}
-        <div className="relative rounded-3xl overflow-hidden shadow-xl border border-stone-200 bg-stone-100 h-72 sm:h-96">
-          <img
-            src={article.imageUrl}
-            alt={content.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
-          <div className={`absolute bottom-4 ${isRtl ? 'right-4 left-4' : 'left-4 right-4'} text-white`}>
-            <p className="text-xs sm:text-sm font-medium drop-shadow-md text-stone-200">
-              {content.summary}
-            </p>
+        <figure className="space-y-2.5">
+          <div className="relative rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 aspect-[16/9]">
+            <img
+              src={resolveImgSrc(article.imageUrl)}
+              alt={article.imageAlt || content.title}
+              className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+            />
           </div>
-        </div>
+          <figcaption className="text-xs text-stone-600 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+            <span>
+              {isEditorial ? 'تصویر ۱ · ' : ''}
+              {content.summary}
+            </span>
+          </figcaption>
+        </figure>
+
+        {/* Independent Editorial Notice */}
+        {content.editorialNotice && (
+          <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3 text-xs text-stone-700 leading-relaxed">
+            <ShieldCheck className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
+            <p>{content.editorialNotice}</p>
+          </div>
+        )}
 
         {/* Abstract / Scientific Executive Summary */}
-        <section className="bg-emerald-50/80 border-r-4 border-emerald-700 p-6 sm:p-7 rounded-3xl space-y-2.5 shadow-2xs">
-          <h2 className="text-xs sm:text-sm font-black text-emerald-950 uppercase tracking-wider flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-700" />
-            <span>چکیده پژوهش و مبانی کاربردی کشاورزی</span>
+        <section className="bg-emerald-50/60 border border-emerald-200/90 p-6 sm:p-7 rounded-2xl space-y-2.5">
+          <h2 className="text-xs sm:text-sm font-extrabold text-emerald-950 flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-emerald-800" />
+            <span>{language === 'en' ? 'Executive Summary & Key Findings' : language === 'ar' ? 'ملخص تنفيذي والأسس العلمية' : 'چکیده تحلیلی و مبانی علمی'}</span>
           </h2>
-          <p className="text-xs sm:text-sm text-stone-700 leading-relaxed font-light">
+          <p className="text-sm text-stone-800 leading-8">
             {renderTextWithProductLinks(content.abstract)}
           </p>
         </section>
 
-        {/* Detailed Semantic Article Sections (H2 & H3) */}
-        <div className="space-y-8 divide-y divide-stone-200/70">
-          {content.contentSections.map((sec: ArticleContentSection, idx: number) => (
-            <section key={idx} className={`${idx > 0 ? 'pt-8' : ''} space-y-3.5`}>
-              <h2 className="text-lg sm:text-2xl font-black text-stone-900 tracking-tight leading-snug">
-                {idx + 1}. {sec.heading}
-              </h2>
-              <div className="text-xs sm:text-sm text-stone-700 leading-relaxed font-light whitespace-pre-line space-y-3">
-                {renderTextWithProductLinks(sec.text)}
-              </div>
-            </section>
-          ))}
+        {/* Table of Contents (TOC) */}
+        {content.showTableOfContents && content.contentSections.length > 0 && (
+          <nav
+            aria-label="فهرست مطالب مقاله"
+            className="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-sm font-extrabold text-stone-900 pb-2 border-b border-stone-100">
+              <List className="w-4 h-4 text-emerald-800" />
+              <span>{language === 'en' ? 'Table of Contents' : language === 'ar' ? 'فهرس المحتويات' : 'فهرست مطالب'}</span>
+            </div>
+            <ol className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-[13px]">
+              {content.contentSections.map((sec: ArticleContentSection, idx: number) => {
+                const secId = sec.id || `section-${idx + 1}`;
+                return (
+                  <li key={secId}>
+                    <a
+                      href={`#${secId}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection(secId);
+                      }}
+                      className="text-stone-700 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors flex items-baseline gap-2 py-0.5"
+                    >
+                      <span className="font-mono text-emerald-800 font-bold tabular-nums shrink-0">
+                        {String(idx + 1).padStart(2, '0')}.
+                      </span>
+                      <span className="leading-snug">{sec.heading}</span>
+                    </a>
+                  </li>
+                );
+              })}
+              {(content.faqs && content.faqs.length > 0) && (
+                <li>
+                  <a
+                    href="#section-faq"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('section-faq');
+                    }}
+                    className="text-stone-700 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors flex items-baseline gap-2 py-0.5"
+                  >
+                    <span className="font-mono text-emerald-800 font-bold tabular-nums shrink-0">
+                      {String(content.contentSections.length + 1).padStart(2, '0')}.
+                    </span>
+                    <span>{language === 'en' ? 'Frequently Asked Questions' : 'پرسش‌های متداول'}</span>
+                  </a>
+                </li>
+              )}
+              {(content.references && content.references.length > 0) && (
+                <li>
+                  <a
+                    href="#section-references"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('section-references');
+                    }}
+                    className="text-stone-700 hover:text-emerald-900 hover:underline underline-offset-4 transition-colors flex items-baseline gap-2 py-0.5"
+                  >
+                    <span className="font-mono text-emerald-800 font-bold tabular-nums shrink-0">
+                      {String(content.contentSections.length + (content.faqs?.length ? 2 : 1)).padStart(2, '0')}.
+                    </span>
+                    <span>{t.articlesReferences}</span>
+                  </a>
+                </li>
+              )}
+            </ol>
+          </nav>
+        )}
+
+        {/* Detailed Semantic Article Sections (H2, H3, Figures, Infographics, Tables, Callouts) */}
+        <div className="space-y-12 divide-y divide-stone-200/80">
+          {content.contentSections.map((sec: ArticleContentSection, idx: number) => {
+            const secId = sec.id || `section-${idx + 1}`;
+            return (
+              <section key={secId} id={secId} className={`${idx > 0 ? 'pt-10' : ''} space-y-5 scroll-mt-32`}>
+                <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-extrabold text-stone-900 tracking-tight leading-snug" style={{ textWrap: 'balance' }}>
+                  <span className="text-emerald-800 font-mono text-base sm:text-lg ml-2 tabular-nums">
+                    {idx + 1}.
+                  </span>
+                  {sec.heading}
+                </h2>
+
+                <div className="text-sm sm:text-[15px] text-stone-700 leading-8 whitespace-pre-line space-y-4">
+                  {renderTextWithProductLinks(sec.text)}
+                </div>
+
+                {/* Inline H3 Subsections */}
+                {sec.subsections && sec.subsections.length > 0 && (
+                  <div className="space-y-6 pt-2">
+                    {sec.subsections.map((sub, sIdx) => (
+                      <div key={sub.id || `${secId}-sub-${sIdx}`} id={sub.id} className="space-y-2.5">
+                        <h3 className="text-base sm:text-lg font-bold text-stone-900 leading-snug">
+                          {idx + 1}.{sIdx + 1}. {sub.heading}
+                        </h3>
+                        <p className="text-sm sm:text-[15px] text-stone-700 leading-8 whitespace-pre-line">
+                          {renderTextWithProductLinks(sub.text)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Editorial Callout */}
+                {sec.callout && (
+                  <div
+                    className={`rounded-2xl p-5 border text-xs sm:text-sm leading-7 flex items-start gap-3 ${
+                      sec.callout.tone === 'caution'
+                        ? 'bg-amber-50/70 border-amber-200 text-stone-800'
+                        : 'bg-emerald-50/50 border-emerald-200 text-stone-800'
+                    }`}
+                  >
+                    <AlertCircle
+                      className={`w-5 h-5 shrink-0 mt-0.5 ${
+                        sec.callout.tone === 'caution' ? 'text-amber-800' : 'text-emerald-800'
+                      }`}
+                    />
+                    <div className="space-y-1">
+                      <strong className="block font-extrabold text-stone-900">
+                        {sec.callout.label}
+                      </strong>
+                      <p className="text-stone-700">{sec.callout.text}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Inline Editorial Image Figure */}
+                {sec.image && (
+                  <figure className="my-6 space-y-2.5">
+                    <div className="rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 aspect-[16/9]">
+                      <img
+                        src={resolveImgSrc(sec.image.src)}
+                        alt={sec.image.alt}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <figcaption className="text-xs text-stone-600 leading-relaxed px-1">
+                      <strong className="text-stone-800">{sec.image.figureNumber} · </strong>
+                      {sec.image.caption}
+                    </figcaption>
+                  </figure>
+                )}
+
+                {/* Custom Responsive Infographic / Chart */}
+                {sec.visualComponent && renderVisualComponent(sec.visualComponent)}
+
+                {/* Structured Responsive Data Table */}
+                {sec.table && (
+                  <figure className="my-6 space-y-3">
+                    <div className="space-y-1">
+                      <h3 className="text-sm sm:text-base font-extrabold text-stone-900">
+                        {sec.table.title}
+                      </h3>
+                      {sec.table.caption && (
+                        <p className="text-xs text-stone-500">{sec.table.caption}</p>
+                      )}
+                    </div>
+                    <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+                      <table className={`w-full text-xs sm:text-[13px] border-collapse ${isRtl ? 'text-right' : 'text-left'}`}>
+                        <thead className="bg-stone-100 text-stone-900 font-bold border-b border-stone-200">
+                          <tr>
+                            {sec.table.headers.map((h, hIdx) => (
+                              <th key={hIdx} className="p-3.5 whitespace-nowrap sm:whitespace-normal">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-stone-200">
+                          {sec.table.rows.map((row, rIdx) => (
+                            <tr key={rIdx} className="hover:bg-stone-50/80 transition-colors align-top">
+                              {row.map((cell, cIdx) => (
+                                <td
+                                  key={cIdx}
+                                  className={`p-3.5 leading-relaxed tabular-nums ${
+                                    cIdx === 0 ? 'font-bold text-stone-900' : 'text-stone-700'
+                                  }`}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {sec.table.source && (
+                      <figcaption className="text-[11px] text-stone-500 px-1">
+                        {sec.table.source}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+              </section>
+            );
+          })}
         </div>
 
         {/* Dosage and Application Schedule Table */}
@@ -449,24 +727,24 @@ export const ArticleDetailPage: React.FC<Props> = ({
 
         {/* FAQ Section with FAQ Schema Compliance */}
         {content.faqs && content.faqs.length > 0 && (
-          <section className="space-y-4 pt-8 border-t border-stone-200">
+          <section id="section-faq" className="space-y-4 pt-8 border-t border-stone-200 scroll-mt-32">
             <div className="flex items-center gap-2 border-b border-stone-200 pb-2">
-              <Award className="w-5 h-5 text-emerald-700" />
+              <Award className="w-5 h-5 text-emerald-800" />
               <h2 className="text-base sm:text-xl font-black text-stone-900">
-                سوالات متداول کشاورزان و باغداران
+                {isEditorial ? 'پرسش‌های متداول علمی و سیاستی' : 'سوالات متداول کشاورزان و باغداران'}
               </h2>
             </div>
 
             <div className="space-y-3 pt-2">
               {content.faqs.map((faq: ArticleFaqItem, fIdx: number) => (
-                <div key={fIdx} className="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs space-y-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-stone-900 flex items-start gap-2">
-                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black shrink-0 mt-0.5">
-                      ؟
+                <div key={fIdx} className="bg-white p-5 rounded-2xl border border-stone-200 space-y-2">
+                  <h3 className="text-sm font-bold text-stone-900 flex items-start gap-2.5 leading-snug">
+                    <span className="font-mono text-emerald-800 text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                      {String(fIdx + 1).padStart(2, '0')}.
                     </span>
                     <span>{faq.question}</span>
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light pr-7">
+                  <p className="text-xs sm:text-sm text-stone-700 leading-7 pr-7">
                     {faq.answer}
                   </p>
                 </div>
@@ -475,8 +753,8 @@ export const ArticleDetailPage: React.FC<Props> = ({
           </section>
         )}
 
-        {/* Related Formulations Callout */}
-        {content.relatedProducts && content.relatedProducts.length > 0 && (
+        {/* Related Formulations Callout (hidden for independent non-commercial editorial articles) */}
+        {!isEditorial && content.relatedProducts && content.relatedProducts.length > 0 && (
           <section className="p-6 sm:p-7 rounded-3xl bg-stone-100 border border-stone-200 space-y-4">
             <div>
               <h2 className="text-sm sm:text-base font-black text-stone-900">
@@ -537,55 +815,57 @@ export const ArticleDetailPage: React.FC<Props> = ({
           </section>
         )}
 
-        {/* High-Impact Consultation & Direct WhatsApp Call-to-Action (CTA) */}
-        <section className="bg-gradient-to-l from-emerald-900 to-stone-900 text-white p-7 sm:p-9 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border border-emerald-700/50">
-          <div className="space-y-2 text-center md:text-right">
-            <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-400/30">
-              مشاوره رایگان و مستقیم کشاورزی
-            </span>
-            <h3 className="text-lg sm:text-2xl font-black text-white">
-              نیاز به نسخه تغذیه اختصاصی برای مزرعه یا باغ خود دارید؟
-            </h3>
-            <p className="text-xs text-stone-300 font-light max-w-xl">
-              تیم علمی شرکت پیشگامان پایدار فلات نیک آماده بررسی برگه آزمایش آب و خاک و ارائه برنامه اصلاحی متناسب با اقلیم شما هستند.
-            </p>
-          </div>
+        {/* High-Impact Consultation & Direct WhatsApp Call-to-Action (hidden for independent editorial articles) */}
+        {!isEditorial && (
+          <section className="bg-gradient-to-l from-emerald-900 to-stone-900 text-white p-7 sm:p-9 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border border-emerald-700/50">
+            <div className="space-y-2 text-center md:text-right">
+              <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-400/30">
+                مشاوره رایگان و مستقیم کشاورزی
+              </span>
+              <h3 className="text-lg sm:text-2xl font-black text-white">
+                نیاز به نسخه تغذیه اختصاصی برای مزرعه یا باغ خود دارید؟
+              </h3>
+              <p className="text-xs text-stone-300 font-light max-w-xl">
+                تیم علمی شرکت پیشگامان پایدار فلات نیک آماده بررسی برگه آزمایش آب و خاک و ارائه برنامه اصلاحی متناسب با اقلیم شما هستند.
+              </p>
+            </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-            <a
-              href={`https://wa.me/989128247415?text=${encodeURIComponent(`سلام، در مورد مقاله «${content.title}» و سفارش محصولات راهنمایی می‌خواستم.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-stone-950 font-black text-xs transition-colors shadow-lg cursor-pointer"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>مشاوره در واتس‌اپ</span>
-            </a>
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+              <a
+                href={`https://wa.me/989128247415?text=${encodeURIComponent(`سلام، در مورد مقاله «${content.title}» و سفارش محصولات راهنمایی می‌خواستم.`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-stone-950 font-black text-xs transition-colors shadow-lg cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>مشاوره در واتس‌اپ</span>
+              </a>
 
-            <a
-              href={`tel:${companyInfo.phone}`}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors border border-white/20 cursor-pointer"
-            >
-              <Phone className="w-4 h-4" />
-              <span>تماس مستقیم: {companyInfo.phoneFormatted}</span>
-            </a>
-          </div>
-        </section>
+              <a
+                href={`tel:${companyInfo.phone}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors border border-white/20 cursor-pointer"
+              >
+                <Phone className="w-4 h-4" />
+                <span>تماس مستقیم: {companyInfo.phoneFormatted}</span>
+              </a>
+            </div>
+          </section>
+        )}
 
         {/* Scientific References & Peer-Reviewed Citations */}
-        {content.references && content.references.length > 0 && (
-          <section className="pt-8 border-t-2 border-emerald-100 space-y-4 bg-gradient-to-br from-stone-50 via-emerald-50/20 to-stone-50 p-6 sm:p-7 rounded-3xl border border-stone-200">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {((content.structuredReferences && content.structuredReferences.length > 0) || (content.references && content.references.length > 0)) && (
+          <section id="section-references" className="pt-8 border-t border-stone-200 space-y-4 bg-white p-6 sm:p-7 rounded-2xl border border-stone-200 scroll-mt-32">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 bg-emerald-800 text-white rounded-xl shadow-xs">
-                  <BookOpen className="w-5 h-5" />
+                <div className="p-2 bg-emerald-900 text-white rounded-lg">
+                  <BookOpen className="w-4 h-4" />
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-black text-stone-900">
-                    {t.articlesReferences}
+                    {isEditorial ? 'منابع رسمی، اسناد قانونی و مقالات داوری‌شده' : t.articlesReferences}
                   </h2>
                   <p className="text-[11px] text-stone-500 mt-0.5">
-                    {t.articlesReferencesNotice}
+                    {isEditorial ? 'تمامی لینک‌ها به منابع معتبر قانونی، دولتی، علمی یا داده بازار ارجاع دارند.' : t.articlesReferencesNotice}
                   </p>
                 </div>
               </div>
@@ -593,13 +873,13 @@ export const ArticleDetailPage: React.FC<Props> = ({
               <div className="flex items-center gap-2 self-start sm:self-auto">
                 <button
                   onClick={handleCopyReferences}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-300 hover:border-emerald-600 text-stone-700 hover:text-emerald-700 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-50 border border-stone-200 hover:border-emerald-700 text-stone-700 hover:text-emerald-800 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
                   title={t.articlesCopyReferences}
                 >
                   {copiedRefs ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-700">{t.articlesCopiedReferences}</span>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <span className="text-emerald-800">{t.articlesCopiedReferences}</span>
                     </>
                   ) : (
                     <>
@@ -608,48 +888,81 @@ export const ArticleDetailPage: React.FC<Props> = ({
                     </>
                   )}
                 </button>
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-100/90 px-3 py-1.5 rounded-xl border border-emerald-300/60 whitespace-nowrap">
-                  {content.references.length} {t.articlesRefCount}
-                </span>
               </div>
             </div>
 
-            <ul className="space-y-3 pt-2">
-              {content.references.map((ref: string, idx: number) => {
-                const isFao = ref.includes('FAO');
-                const isJournal = ref.includes('Journal') || ref.includes('Sciences') || ref.includes('Plant') || ref.includes('Soil') || ref.includes('Botany') || ref.includes('Press');
-                return (
-                  <li
-                    key={idx}
-                    className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs text-xs text-stone-700 leading-relaxed font-mono flex items-start gap-3 hover:border-emerald-400 transition-colors"
-                  >
-                    <span className="inline-flex items-center justify-center min-w-[28px] h-7 rounded-lg bg-emerald-50 text-emerald-800 font-bold text-xs shrink-0 border border-emerald-200">
-                      [{idx + 1}]
-                    </span>
-                    <div className="flex-1 space-y-1.5">
-                      <p className="text-stone-800 font-sans sm:font-mono text-[11px] sm:text-xs">
-                        {ref}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        {isFao && (
-                          <span className="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-md font-sans font-bold">
-                            FAO Technical Paper
-                          </span>
-                        )}
-                        {isJournal && (
-                          <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-sans font-bold">
-                            Peer-Reviewed Academic Citation
-                          </span>
-                        )}
-                        <span className="text-[10px] bg-stone-100 text-stone-600 border border-stone-200 px-2 py-0.5 rounded-md font-sans">
-                          {language === 'fa' ? 'استناد علمی تاییدشده' : language === 'ar' ? 'مرجع علمي معتمد' : 'Verified Citation'}
-                        </span>
+            {content.structuredReferences && content.structuredReferences.length > 0 ? (
+              <ul className="space-y-3 pt-1">
+                {content.structuredReferences.map((ref, idx) => {
+                  const typeLabel =
+                    ref.sourceType === 'legislation'
+                      ? 'سند قانونی کنگره'
+                      : ref.sourceType === 'government'
+                      ? 'نهاد رسمی دولتی'
+                      : ref.sourceType === 'peer-reviewed'
+                      ? 'مقاله علمی داوری‌شده'
+                      : 'گزارش داده بازار';
+                  return (
+                    <li
+                      key={idx}
+                      className="p-4 rounded-xl border border-stone-200 bg-stone-50/50 text-xs text-stone-700 leading-relaxed flex items-start gap-3 hover:border-emerald-400 transition-colors"
+                    >
+                      <span className="font-mono text-emerald-900 font-bold text-xs shrink-0 tabular-nums mt-0.5">
+                        [{idx + 1}]
+                      </span>
+                      <div className="flex-1 space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <a
+                            href={ref.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-emerald-900 hover:underline underline-offset-4 inline-flex items-center gap-1"
+                            dir="ltr"
+                          >
+                            <span>{ref.title}</span>
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                          </a>
+                          <span aria-hidden="true" className="text-stone-400">·</span>
+                          <span className="text-[11px] text-stone-500 font-medium">{typeLabel}</span>
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-stone-600 leading-relaxed" dir="ltr">
+                          {ref.citation}
+                        </p>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <ul className="space-y-3 pt-2">
+                {content.references.map((ref: string, idx: number) => {
+                  const isFao = ref.includes('FAO');
+                  const isJournal = ref.includes('Journal') || ref.includes('Sciences') || ref.includes('Plant') || ref.includes('Soil') || ref.includes('Botany') || ref.includes('Press');
+                  return (
+                    <li
+                      key={idx}
+                      className="bg-stone-50 p-4 rounded-xl border border-stone-200 text-xs text-stone-700 leading-relaxed font-mono flex items-start gap-3 hover:border-emerald-400 transition-colors"
+                    >
+                      <span className="font-bold text-emerald-900 text-xs shrink-0 tabular-nums mt-0.5">
+                        [{idx + 1}]
+                      </span>
+                      <div className="flex-1 space-y-1.5">
+                        <p className="text-stone-800 font-sans sm:font-mono text-[11px] sm:text-xs">
+                          {ref}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-stone-500 font-sans">
+                          {isFao && <span>FAO Technical Paper ·</span>}
+                          {isJournal && <span>Peer-Reviewed Academic Citation ·</span>}
+                          <span>
+                            {language === 'fa' ? 'استناد علمی تاییدشده' : language === 'ar' ? 'مرجع علمي معتمد' : 'Verified Citation'}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
         )}
 

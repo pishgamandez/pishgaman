@@ -120,9 +120,49 @@ export interface ConsultationInquiry {
   status: 'new' | 'contacted' | 'resolved';
 }
 
-export interface ArticleContentSection {
+export interface ArticleSubSection {
+  id?: string;
   heading: string;
   text: string;
+}
+
+export interface ArticleImageFigure {
+  src: string;
+  alt: string;
+  caption: string;
+  figureNumber: string;
+}
+
+export interface ArticleDataTable {
+  title: string;
+  caption?: string;
+  source?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface ArticleCallout {
+  label: string;
+  text: string;
+  tone?: 'info' | 'caution' | 'verified';
+}
+
+export interface ArticleStructuredRef {
+  title: string;
+  citation: string;
+  url: string;
+  sourceType: 'legislation' | 'government' | 'peer-reviewed' | 'market';
+}
+
+export interface ArticleContentSection {
+  id?: string;
+  heading: string;
+  text: string;
+  subsections?: ArticleSubSection[];
+  image?: ArticleImageFigure;
+  visualComponent?: 'farm-bill-structure' | 'pyrolysis-flowchart' | 'meta-analysis-chart' | 'value-chain-diagram';
+  table?: ArticleDataTable;
+  callout?: ArticleCallout;
 }
 
 export interface ArticleFaqItem {
@@ -139,19 +179,28 @@ export interface ArticleDosageRow {
 
 export interface ArticleContent {
   title: string;
+  seoTitle?: string;
   category: string;
   readTime: string;
   date: string;
   lastModified?: string;
+  publishedIso?: string;
+  modifiedIso?: string;
   author: string;
+  authorType?: 'Person' | 'Organization';
   summary: string;
   abstract: string;
   metaDescription?: string;
   targetKeyword?: string;
+  secondaryKeywords?: string[];
+  showTableOfContents?: boolean;
+  isEditorialIndependent?: boolean;
+  editorialNotice?: string;
   contentSections: ArticleContentSection[];
   dosageTable?: ArticleDosageRow[];
   faqs?: ArticleFaqItem[];
   references: string[];
+  structuredReferences?: ArticleStructuredRef[];
   relatedProducts: string[];
   relatedArticles?: string[];
 }
@@ -161,6 +210,8 @@ export interface Article {
   slug: string;
   aliases?: string[];
   imageUrl: string;
+  imageAlt?: string;
+  ogImageUrl?: string;
   googleTrendKeyword?: {
     fa: string;
     en: string;

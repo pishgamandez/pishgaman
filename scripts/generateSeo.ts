@@ -256,23 +256,36 @@ function buildArticleHtml(art: any, lang: 'fa' | 'en' | 'ar') {
   const arUrl = `${baseUrl}/ar/articles/${art.slug}/`;
 
   const metaDesc = (content.metaDescription || content.summary || content.abstract || '').replace(/"/g, '&quot;');
-  const pageTitle = `${content.title} | پیشگامان پایدار فلات نیک`;
+  const isEditorial = Boolean(content.isEditorialIndependent);
+  const resolvedTitle = content.seoTitle || content.title;
+  const pageTitle = isEditorial ? resolvedTitle : `${resolvedTitle} | پیشگامان پایدار فلات نیک`;
   const rawLastMod = content.lastModified || art.fa?.lastModified || '2026-10-11';
   const isoLastMod = toGregorianIsoDate(rawLastMod);
+  const publishedIso = content.publishedIso || '2024-10-01T08:00:00+03:30';
+  const modifiedIso = content.modifiedIso || `${isoLastMod}T10:00:00+03:30`;
   const authorName = content.author || 'دپارتمان تحقیقات و توسعه علمی پیشگامان';
   const isPersonAuthor = /دکتر|مهندس|دکتور|استاد|نژاد|رستمی|پژوهشگر|Dr\.|Eng\./i.test(authorName);
+  const authorType = content.authorType || (isPersonAuthor ? 'Person' : 'Organization');
+  const heroImgAbsolute = art.ogImageUrl
+    ? (art.ogImageUrl.startsWith('http') ? art.ogImageUrl : `${baseUrl}${art.ogImageUrl}`)
+    : art.imageUrl && art.imageUrl.startsWith('/')
+    ? `${baseUrl}${art.imageUrl}`
+    : `${baseUrl}/logo.png`;
+  const allKeywords = [content.targetKeyword, ...(content.secondaryKeywords || [])].filter(Boolean).join(', ');
 
   const schemas: any[] = [
     {
       '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      'headline': content.title,
+      '@type': isEditorial ? 'Article' : 'BlogPosting',
+      'headline': resolvedTitle,
       'description': metaDesc,
-      'image': [`${baseUrl}/logo.png`],
-      'datePublished': '2024-10-01T08:00:00+03:30',
-      'dateModified': `${isoLastMod}T10:00:00+03:30`,
+      'image': [heroImgAbsolute],
+      ...(allKeywords ? { 'keywords': allKeywords } : {}),
+      'datePublished': publishedIso,
+      'dateModified': modifiedIso,
+      'inLanguage': lang === 'en' ? 'en-US' : lang === 'ar' ? 'ar' : 'fa-IR',
       'author': {
-        '@type': isPersonAuthor ? 'Person' : 'Organization',
+        '@type': authorType,
         'name': authorName,
         'url': `${baseUrl}/`
       },
@@ -330,12 +343,71 @@ function buildArticleHtml(art: any, lang: 'fa' | 'en' | 'ar') {
     });
   }
 
-  const sectionsHtml = (content.contentSections || []).map((sec: any, idx: number) => `
-    <section style="margin-bottom: 2rem;">
-      <h2 style="font-size: 1.35rem; font-weight: 800; color: #1c1917; margin-bottom: 0.75rem;">${idx + 1}. ${sec.heading}</h2>
+  const tocHtml = content.showTableOfContents && content.contentSections?.length
+    ? `<nav aria-label="فهرست مطالب" style="background: #ffffff; border: 1px solid #e7e5e4; border-radius: 1rem; padding: 1.25rem 1.5rem; margin-bottom: 2rem;">
+        <h2 style="font-size: 1rem; font-weight: 800; color: #1c1917; margin-top: 0; margin-bottom: 0.75rem;">${lang === 'en' ? 'Table of Contents' : lang === 'ar' ? 'فهرس المحتويات' : 'فهرست مطالب'}</h2>
+        <ol style="margin: 0; padding-${isRtl ? 'right' : 'left'}: 1.25rem; line-height: 1.9; font-size: 0.9rem;">
+          ${(content.contentSections || []).map((sec: any, idx: number) => `<li><a href="#${sec.id || `section-${idx + 1}`}" style="color: #065f46; text-decoration: none;">${sec.heading}</a></li>`).join('\n')}
+          ${content.faqs?.length ? `<li><a href="#section-faq" style="color: #065f46; text-decoration: none;">${lang === 'en' ? 'Frequently Asked Questions' : 'پرسش‌های متداول'}</a></li>` : ''}
+          ${content.references?.length ? `<li><a href="#section-references" style="color: #065f46; text-decoration: none;">${lang === 'en' ? 'References' : 'منابع و رفرنس‌ها'}</a></li>` : ''}
+        </ol>
+      </nav>`
+    : '';
+
+  const sectionsHtml = (content.contentSections || []).map((sec: any, idx: number) => {
+    const secId = sec.id || `section-${idx + 1}`;
+    const subsHtml = (sec.subsections || []).map((sub: any, sIdx: number) => `
+      <div id="${sub.id || `${secId}-sub-${sIdx}`}" style="margin-top: 1.25rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: #1c1917; margin-bottom: 0.5rem;">${idx + 1}.${sIdx + 1}. ${sub.heading}</h3>
+        <div style="font-size: 0.95rem; line-height: 1.85; color: #44403c; white-space: pre-line;">${sub.text}</div>
+      </div>
+    `).join('\n');
+
+    const calloutHtml = sec.callout
+      ? `<div style="margin: 1.25rem 0; padding: 1rem 1.25rem; background: ${sec.callout.tone === 'caution' ? '#fffbeb' : '#ecfdf5'}; border: 1px solid ${sec.callout.tone === 'caution' ? '#fde68a' : '#a7f3d0'}; border-radius: 0.85rem; font-size: 0.88rem; line-height: 1.8;">
+          <strong style="display: block; color: #1c1917; margin-bottom: 0.25rem;">${sec.callout.label}</strong>
+          <span style="color: #44403c;">${sec.callout.text}</span>
+        </div>`
+      : '';
+
+    const figHtml = sec.image
+      ? `<figure style="margin: 1.5rem 0;">
+          <img src="${sec.image.src.startsWith('/') ? `${baseUrl}${sec.image.src}` : sec.image.src}" alt="${sec.image.alt}" style="width: 100%; height: auto; border-radius: 0.9rem; border: 1px solid #e7e5e4; display: block;" loading="lazy" />
+          <figcaption style="font-size: 0.8rem; color: #57534e; margin-top: 0.5rem;"><strong>${sec.image.figureNumber} · </strong>${sec.image.caption}</figcaption>
+        </figure>`
+      : '';
+
+    const tableHtml = sec.table
+      ? `<figure style="margin: 1.75rem 0;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: #1c1917; margin-bottom: 0.35rem;">${sec.table.title}</h3>
+          ${sec.table.caption ? `<p style="font-size: 0.8rem; color: #78716c; margin-top: 0;">${sec.table.caption}</p>` : ''}
+          <div style="overflow-x: auto; border: 1px solid #e7e5e4; border-radius: 0.85rem; background: #fff;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: ${isRtl ? 'right' : 'left'};">
+              <thead>
+                <tr style="background: #f5f5f4; border-bottom: 1px solid #d6d3d1;">
+                  ${sec.table.headers.map((h: string) => `<th style="padding: 10px 12px; font-weight: 700;">${h}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${sec.table.rows.map((r: string[]) => `<tr style="border-bottom: 1px solid #e7e5e4;">${r.map((cell: string, ci: number) => `<td style="padding: 10px 12px; ${ci === 0 ? 'font-weight: 700; color: #1c1917;' : 'color: #44403c;'}">${cell}</td>`).join('')}</tr>`).join('\n')}
+              </tbody>
+            </table>
+          </div>
+          ${sec.table.source ? `<figcaption style="font-size: 0.78rem; color: #78716c; margin-top: 0.4rem;">${sec.table.source}</figcaption>` : ''}
+        </figure>`
+      : '';
+
+    return `
+    <section id="${secId}" style="margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e7e5e4;">
+      <h2 style="font-size: 1.4rem; font-weight: 800; color: #1c1917; margin-bottom: 0.75rem;">${idx + 1}. ${sec.heading}</h2>
       <div style="font-size: 0.95rem; line-height: 1.85; color: #44403c; white-space: pre-line;">${sec.text}</div>
+      ${subsHtml}
+      ${calloutHtml}
+      ${figHtml}
+      ${tableHtml}
     </section>
-  `).join('\n');
+  `;
+  }).join('\n');
 
   let dosageHtml = '';
   if (content.dosageTable && content.dosageTable.length > 0) {
@@ -387,17 +459,27 @@ function buildArticleHtml(art: any, lang: 'fa' | 'en' | 'ar') {
     `;
   }
 
-  const refsHtml = (content.references || []).map((r: string, idx: number) => `
-    <li style="margin-bottom: 0.5rem; font-family: monospace; font-size: 0.8rem; color: #44403c;">
-      <strong>[${idx + 1}]</strong> ${r}
-    </li>
-  `).join('\n');
+  const refsHtml = content.structuredReferences && content.structuredReferences.length > 0
+    ? content.structuredReferences.map((r: any, idx: number) => `
+      <li style="margin-bottom: 0.75rem; font-size: 0.85rem; color: #44403c; background: #fff; border: 1px solid #e7e5e4; border-radius: 0.75rem; padding: 0.75rem 1rem;">
+        <strong>[${idx + 1}]</strong>
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer" style="color: #065f46; font-weight: 700; text-decoration: none; margin: 0 6px;">${r.title}</a>
+        <div style="font-size: 0.8rem; color: #57534e; margin-top: 0.25rem;" dir="ltr">${r.citation}</div>
+      </li>
+    `).join('\n')
+    : (content.references || []).map((r: string, idx: number) => `
+      <li style="margin-bottom: 0.5rem; font-family: monospace; font-size: 0.8rem; color: #44403c;">
+        <strong>[${idx + 1}]</strong> ${r}
+      </li>
+    `).join('\n');
 
-  const productsHtml = (content.relatedProducts || []).map((pName: string) => `
-    <a href="${baseUrl}/#products" style="display: inline-block; background: #ffffff; border: 1px solid #d6d3d1; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #065f46; text-decoration: none; margin: 4px;">
-      ✓ ${pName}
-    </a>
-  `).join('\n');
+  const productsHtml = isEditorial
+    ? ''
+    : (content.relatedProducts || []).map((pName: string) => `
+      <a href="${baseUrl}/#products" style="display: inline-block; background: #ffffff; border: 1px solid #d6d3d1; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #065f46; text-decoration: none; margin: 4px;">
+        ✓ ${pName}
+      </a>
+    `).join('\n');
 
   return `<!doctype html>
 <html lang="${langAttr}" dir="${dir}">
@@ -416,12 +498,15 @@ function buildArticleHtml(art: any, lang: 'fa' | 'en' | 'ar') {
     <meta property="og:title" content="${pageTitle}" />
     <meta property="og:description" content="${metaDesc}" />
     <meta property="og:url" content="${canonicalUrl}" />
-    <meta property="og:site_name" content="شرکت پیشگامان پایدار فلات نیک (برند پرواز نهاده)" />
+    <meta property="og:image" content="${heroImgAbsolute}" />
+    <meta property="og:site_name" content="شرکت پیشگامان پایدار فلات نیک" />
     <meta property="og:locale" content="${lang === 'en' ? 'en_US' : lang === 'ar' ? 'ar_AR' : 'fa_IR'}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${pageTitle}" />
     <meta name="twitter:description" content="${metaDesc}" />
-    <meta name="author" content="${content.author || 'دپارتمان تحقیقات پیشگامان'}" />
+    <meta name="twitter:image" content="${heroImgAbsolute}" />
+    ${allKeywords ? `<meta name="keywords" content="${allKeywords}" />` : ''}
+    <meta name="author" content="${authorName}" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -458,15 +543,19 @@ ${JSON.stringify(schemas, null, 2)}
       </header>
 
       <main class="container" style="margin-top: 1.5rem;">
-        <div style="background: #ecfdf5; border-${isRtl ? 'right' : 'left'}: 4px solid #059669; padding: 1.25rem; border-radius: 1rem; margin-bottom: 2rem;">
-          <h2 style="font-size: 0.95rem; font-weight: 800; color: #065f46; margin-top: 0;">چکیده پژوهش و مبانی کاربردی</h2>
-          <p style="font-size: 0.9rem; line-height: 1.8; color: #374151; margin-bottom: 0;">${content.abstract}</p>
+        ${art.imageUrl && art.imageUrl.startsWith('/') ? `<figure style="margin: 0 0 1.5rem 0;"><img src="${heroImgAbsolute}" alt="${art.imageAlt || content.title}" style="width: 100%; height: auto; border-radius: 1rem; border: 1px solid #e7e5e4; display: block;" /><figcaption style="font-size: 0.8rem; color: #57534e; margin-top: 0.5rem;">${content.summary}</figcaption></figure>` : ''}
+        ${content.editorialNotice ? `<div style="background: #fff; border: 1px solid #e7e5e4; padding: 1rem 1.25rem; border-radius: 0.9rem; margin-bottom: 1.5rem; font-size: 0.85rem; line-height: 1.75; color: #44403c;">${content.editorialNotice}</div>` : ''}
+        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1.25rem; border-radius: 1rem; margin-bottom: 2rem;">
+          <h2 style="font-size: 0.95rem; font-weight: 800; color: #065f46; margin-top: 0;">${lang === 'en' ? 'Executive Summary' : 'چکیده تحلیلی و مبانی علمی'}</h2>
+          <p style="font-size: 0.92rem; line-height: 1.85; color: #374151; margin-bottom: 0;">${content.abstract}</p>
         </div>
 
+        ${tocHtml}
         ${sectionsHtml}
         ${dosageHtml}
-        ${faqsHtml}
+        <div id="section-faq">${faqsHtml}</div>
 
+        ${!isEditorial ? `
         <section style="background: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 1rem; padding: 1.25rem; margin: 2rem 0;">
           <h2 style="font-size: 1rem; font-weight: 800; color: #1c1917; margin-top: 0; margin-bottom: 0.75rem;">محصولات استراتژیک مرتبط پیشگامان:</h2>
           <div>
@@ -483,9 +572,10 @@ ${JSON.stringify(schemas, null, 2)}
             ارتباط مستقیم در واتس‌اپ: 09128247415
           </a>
         </div>
+        ` : ''}
 
-        <section style="border-top: 2px solid #e7e5e4; padding-top: 1.5rem; margin-top: 2rem;">
-          <h2 style="font-size: 1rem; font-weight: 800; color: #1c1917;">منابع و استنادهای علمی معتبر بین‌المللی (FAO / ISI):</h2>
+        <section id="section-references" style="border-top: 2px solid #e7e5e4; padding-top: 1.5rem; margin-top: 2rem;">
+          <h2 style="font-size: 1.1rem; font-weight: 800; color: #1c1917;">${isEditorial ? 'منابع رسمی، اسناد قانونی و مقالات داوری‌شده' : 'منابع و استنادهای علمی معتبر بین‌المللی (FAO / ISI):'}</h2>
           <ul style="list-style-type: none; padding-${isRtl ? 'right' : 'left'}: 0;">
             ${refsHtml}
           </ul>

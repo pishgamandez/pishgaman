@@ -205,10 +205,11 @@ export const ArticlesPage: React.FC<Props> = ({ onBackToHome, onSelectArticle })
                   {/* Article Photo */}
                   <div className="relative h-48 w-full overflow-hidden bg-stone-100">
                     <img
-                      src={art.imageUrl}
-                      alt={content.title}
+                      src={art.imageUrl.startsWith('/') ? `${basePath}${art.imageUrl}` : art.imageUrl}
+                      alt={art.imageAlt || content.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
+                      referrerPolicy="no-referrer"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent" />
                     
@@ -247,8 +248,8 @@ export const ArticlesPage: React.FC<Props> = ({ onBackToHome, onSelectArticle })
                   {/* Body Content */}
                   <div className="p-6 space-y-3">
                     {trendTag && (
-                      <div className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-lg px-2.5 py-1 inline-block">
-                        🔥 {trendTag}
+                      <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1 inline-block">
+                        {trendTag}
                       </div>
                     )}
 
