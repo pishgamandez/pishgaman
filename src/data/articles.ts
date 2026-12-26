@@ -1,6 +1,7 @@
 import { Article } from '../types';
 import { regionalArticlesData } from './regionalArticles';
 import { farmBillBiocharArticle } from './farmBillBiocharArticle';
+import { fertilizerIncompatibilityArticle } from './fertilizerIncompatibilityArticle';
 
 import imgAmino from '../assets/images/amino_stress_crop_1791738546562.jpg';
 import imgSeaweed from '../assets/images/seaweed_bio_crop_1791738561930.jpg';
@@ -1665,6 +1666,7 @@ export const baseArticlesData: Article[] = [
 ];
 
 export const articlesData: Article[] = [
+  fertilizerIncompatibilityArticle,
   farmBillBiocharArticle,
   ...baseArticlesData,
   ...regionalArticlesData

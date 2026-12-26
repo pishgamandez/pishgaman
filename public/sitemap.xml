@@ -89,6 +89,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pishgamandez.github.io/pishgaman/articles/" />
   </url>
 
+  <!-- Article: fertilizer-incompatibility-mixing-guide -->
+  <url>
+    <loc>https://pishgamandez.github.io/pishgaman/articles/fertilizer-incompatibility-mixing-guide/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://pishgamandez.github.io/pishgaman/articles/fertilizer-incompatibility-mixing-guide/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pishgamandez.github.io/pishgaman/en/articles/fertilizer-incompatibility-mixing-guide/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://pishgamandez.github.io/pishgaman/ar/articles/fertilizer-incompatibility-mixing-guide/" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://pishgamandez.github.io/pishgaman/ur/articles/fertilizer-incompatibility-mixing-guide/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pishgamandez.github.io/pishgaman/articles/fertilizer-incompatibility-mixing-guide/" />
+  </url>
   <!-- Article: us-farm-bill-2026-biochar -->
   <url>
     <loc>https://pishgamandez.github.io/pishgaman/articles/us-farm-bill-2026-biochar/</loc>
