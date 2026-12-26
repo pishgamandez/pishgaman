@@ -6,7 +6,8 @@ import {
   BookOpen, Clock, Calendar, ArrowRight, ArrowLeft, 
   Sparkles, TrendingUp, CheckCircle2, Copy, Check, 
   Phone, MessageCircle, MapPin, Share2, ChevronRight,
-  ExternalLink, Layers, Award, ShieldCheck, List, AlertCircle
+  ExternalLink, Layers, Award, ShieldCheck, List, AlertCircle,
+  Download, FileText, Presentation
 } from 'lucide-react';
 import {
   FarmBillStructureInfographic,
@@ -478,6 +479,68 @@ export const ArticleDetailPage: React.FC<Props> = ({
             <ShieldCheck className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
             <p>{content.editorialNotice}</p>
           </div>
+        )}
+
+        {/* Downloadable Scientific Presentation & PDF Report */}
+        {content.downloads && content.downloads.length > 0 && (
+          <section
+            aria-label={language === 'en' ? 'Downloadable files' : language === 'ar' ? 'ملفات قابلة للتنزيل' : 'دانلود نسخه علمی ارائه و PDF'}
+            className="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-sm font-extrabold text-stone-900">
+              <Download className="w-4 h-4 text-emerald-800" />
+              <span>
+                {language === 'en'
+                  ? 'Download Expanded Scientific Edition (Editable PPTX & PDF)'
+                  : language === 'ar'
+                  ? 'تحميل النسخة العلمية الموسعة (PPTX و PDF)'
+                  : 'دانلود نسخه علمی تکمیلی (پاورپوینت قابل ویرایش و PDF)'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {content.downloads.map((dl, idx) => {
+                const isPptx = dl.format === 'pptx';
+                const href = resolveImgSrc(dl.url);
+                return (
+                  <a
+                    key={idx}
+                    href={href}
+                    download
+                    className={`flex items-start gap-3 p-4 rounded-xl border transition-colors no-underline ${
+                      isPptx
+                        ? 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-400'
+                        : 'bg-stone-50 border-stone-200 hover:bg-stone-100 hover:border-stone-400'
+                    }`}
+                  >
+                    <div
+                      className={`p-2 rounded-lg shrink-0 ${
+                        isPptx ? 'bg-emerald-900 text-white' : 'bg-stone-900 text-white'
+                      }`}
+                    >
+                      {isPptx ? <Presentation className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-[13px] font-bold text-stone-900 leading-snug">
+                          {dl.label}
+                        </span>
+                        {dl.sizeNote && (
+                          <span className="text-[10px] font-mono text-stone-500 shrink-0 tabular-nums" dir="ltr">
+                            {dl.sizeNote}
+                          </span>
+                        )}
+                      </div>
+                      {dl.description && (
+                        <p className="text-[11px] text-stone-600 leading-relaxed">
+                          {dl.description}
+                        </p>
+                      )}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {/* Abstract / Scientific Executive Summary */}

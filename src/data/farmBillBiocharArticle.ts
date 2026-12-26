@@ -411,6 +411,22 @@ export const farmBillBiocharArticle: Article = {
         sourceType: 'market'
       }
     ],
+    downloads: [
+      {
+        label: 'پاورپوینت علمی قابل ویرایش (PPTX)',
+        description: '۱۵ اسلاید با همان ۵ تصویر، ۴ نمودار/اینفوگرافیک (چارت بومی قابل ویرایش) و یادداشت ارائه',
+        url: '/downloads/biochar-science-presentation.pptx',
+        format: 'pptx',
+        sizeNote: '1.9 MB'
+      },
+      {
+        label: 'گزارش علمی کامل و قابل چاپ (PDF)',
+        description: '۹ صفحه A4 با تمرکز علمی بر ترموشیمی، استانداردهای IBI/EBC، میکوریزا، خاک‌های آهکی و MRV',
+        url: '/downloads/biochar-science-report.pdf',
+        format: 'pdf',
+        sizeNote: '1.5 MB'
+      }
+    ],
     relatedProducts: [],
     relatedArticles: [
       'humic-fulvic-acid-root-rhizosphere',
@@ -484,6 +500,22 @@ export const farmBillBiocharArticle: Article = {
       'Edeh et al. (2020). Science of the Total Environment, 714, 136857. https://pubmed.ncbi.nlm.nih.gov/32018989/',
       'Borchard et al. (2019). Science of the Total Environment, 651, 2354–2364. https://pubmed.ncbi.nlm.nih.gov/30336425/'
     ],
+    downloads: [
+      {
+        label: 'Editable Scientific Presentation (PPTX — Persian)',
+        description: '15 editable slides with all 5 images, native chart, infographics & speaker notes',
+        url: '/downloads/biochar-science-presentation.pptx',
+        format: 'pptx',
+        sizeNote: '1.9 MB'
+      },
+      {
+        label: 'Expanded Scientific Report (PDF — Persian)',
+        description: '9-page A4 report covering thermochemistry, IBI/EBC standards, soil biology & MRV',
+        url: '/downloads/biochar-science-report.pdf',
+        format: 'pdf',
+        sizeNote: '1.5 MB'
+      }
+    ],
     relatedProducts: [],
     relatedArticles: [
       'humic-fulvic-acid-root-rhizosphere',
@@ -533,6 +565,22 @@ export const farmBillBiocharArticle: Article = {
       'The White House (Dec 23, 2026). H.R. 11270. https://www.whitehouse.gov/',
       'U.S. Congress / GovInfo (2026). H.R. 11270, Section 8424. https://www.govinfo.gov/',
       'Edeh et al. (2020). Science of the Total Environment. https://pubmed.ncbi.nlm.nih.gov/32018989/'
+    ],
+    downloads: [
+      {
+        label: 'عرض بوربوينت علمي قابل للتعديل (PPTX — فارسي)',
+        description: '١٥ شريحة مع الصور والرسوم البيانية الأصلية القابلة للتعديل',
+        url: '/downloads/biochar-science-presentation.pptx',
+        format: 'pptx',
+        sizeNote: '1.9 MB'
+      },
+      {
+        label: 'تقرير علمي متكامل قابل للطباعة (PDF — فارسي)',
+        description: '٩ صفحات A4 بتركيز علمي على الانحلال الحراري ومعايير IBI/EBC وMRV',
+        url: '/downloads/biochar-science-report.pdf',
+        format: 'pdf',
+        sizeNote: '1.5 MB'
+      }
     ],
     relatedProducts: [],
     relatedArticles: [

@@ -545,6 +545,15 @@ ${JSON.stringify(schemas, null, 2)}
       <main class="container" style="margin-top: 1.5rem;">
         ${art.imageUrl && art.imageUrl.startsWith('/') ? `<figure style="margin: 0 0 1.5rem 0;"><img src="${heroImgAbsolute}" alt="${art.imageAlt || content.title}" style="width: 100%; height: auto; border-radius: 1rem; border: 1px solid #e7e5e4; display: block;" /><figcaption style="font-size: 0.8rem; color: #57534e; margin-top: 0.5rem;">${content.summary}</figcaption></figure>` : ''}
         ${content.editorialNotice ? `<div style="background: #fff; border: 1px solid #e7e5e4; padding: 1rem 1.25rem; border-radius: 0.9rem; margin-bottom: 1.5rem; font-size: 0.85rem; line-height: 1.75; color: #44403c;">${content.editorialNotice}</div>` : ''}
+        ${content.downloads && content.downloads.length ? `<section style="background: #fff; border: 1px solid #e7e5e4; padding: 1.15rem 1.25rem; border-radius: 1rem; margin-bottom: 1.5rem;">
+          <h2 style="font-size: 0.95rem; font-weight: 800; color: #1c1917; margin: 0 0 0.75rem 0;">دانلود نسخه علمی تکمیلی (پاورپوینت قابل ویرایش و PDF)</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem;">
+            ${content.downloads.map((dl: any) => `<a href="${dl.url.startsWith('/') ? `${baseUrl}${dl.url}` : dl.url}" download style="display: block; padding: 0.85rem 1rem; border-radius: 0.75rem; border: 1px solid ${dl.format === 'pptx' ? '#a7f3d0' : '#d6d3d1'}; background: ${dl.format === 'pptx' ? '#ecfdf5' : '#fafaf9'}; text-decoration: none; color: #1c1917;">
+              <strong style="display: block; font-size: 0.85rem;">${dl.label}${dl.sizeNote ? ` (${dl.sizeNote})` : ''}</strong>
+              ${dl.description ? `<span style="display: block; font-size: 0.76rem; color: #57534e; margin-top: 0.25rem; line-height: 1.5;">${dl.description}</span>` : ''}
+            </a>`).join('\n')}
+          </div>
+        </section>` : ''}
         <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1.25rem; border-radius: 1rem; margin-bottom: 2rem;">
           <h2 style="font-size: 0.95rem; font-weight: 800; color: #065f46; margin-top: 0;">${lang === 'en' ? 'Executive Summary' : 'چکیده تحلیلی و مبانی علمی'}</h2>
           <p style="font-size: 0.92rem; line-height: 1.85; color: #374151; margin-bottom: 0;">${content.abstract}</p>

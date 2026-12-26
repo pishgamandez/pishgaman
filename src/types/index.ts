@@ -177,6 +177,14 @@ export interface ArticleDosageRow {
   timing: string;
 }
 
+export interface ArticleDownloadItem {
+  label: string;
+  description?: string;
+  url: string;
+  format: 'pptx' | 'pdf';
+  sizeNote?: string;
+}
+
 export interface ArticleContent {
   title: string;
   seoTitle?: string;
@@ -196,6 +204,7 @@ export interface ArticleContent {
   showTableOfContents?: boolean;
   isEditorialIndependent?: boolean;
   editorialNotice?: string;
+  downloads?: ArticleDownloadItem[];
   contentSections: ArticleContentSection[];
   dosageTable?: ArticleDosageRow[];
   faqs?: ArticleFaqItem[];
